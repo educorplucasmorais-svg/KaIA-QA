@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAIA 5.0 • QuintoAndar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+        body { background: #0a0c10; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+        .logo-font { font-family: 'Space Grotesk', sans-serif; }
+        .glass { background: rgba(18,21,28,0.75); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,0.08); }
+        .glow { box-shadow: 0 0 50px -15px rgb(129 140 248); }
+        .chameleon { background: linear-gradient(90deg,#6366f1,#a855f7,#ec4899,#6366f1); background-size: 200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation: chameleon 8s linear infinite; }
+        @keyframes chameleon { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
+        .question-fade { animation: fadeSlide 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes fadeSlide { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:hover { border-color: #7c3aed; background: rgba(124,58,237,0.15); }
+    </style>
+</head>
+<body class="min-h-screen">
+
+<div class="max-w-7xl mx-auto p-8">
+
+    <!-- NAV -->
+    <nav class="flex justify-between items-center mb-12">
+        <div class="flex items-center gap-4">
+            <div class="w-11 h-11 bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-500 rounded-3xl flex items-center justify-center glow">
+                <span class="text-4xl font-bold logo-font text-white">K</span>
+            </div>
+            <h1 class="logo-font text-5xl font-semibold tracking-tighter bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">KAIA</h1>
+        </div>
+        <div onclick="navigate('dashboard')" class="cursor-pointer px-6 py-3 glass rounded-3xl text-xs font-bold tracking-widest hover:border-violet-400 transition-all">TORRE DE CONTROLE</div>
+    </nav>
+
+    <!-- LANDING -->
+    <div id="screen-landing" class="screen">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div>
+                <div class="inline-flex px-6 py-3 bg-white/5 rounded-3xl text-xs font-bold tracking-widest text-violet-400">MAPEAMENTO COMPORTAMENTAL 5.0</div>
+                <h1 class="text-7xl font-black tracking-tighter mt-8 leading-none">Descubra quem você <span class="chameleon">realmente é.</span></h1>
+                <p class="mt-8 text-xl text-slate-400 max-w-lg">Piloto interno QuintoAndar • IA + DISC + QP + Sabotadores</p>
+                <div class="mt-12 flex flex-col sm:flex-row gap-4">
+                    <button onclick="startQuiz()" class="px-12 py-7 bg-white text-black font-bold rounded-3xl text-xl hover:bg-indigo-600 hover:text-white transition-all">INICIAR ANÁLISE GRÁTIS</button>
+                    <button onclick="showDemoReport()" class="px-12 py-7 border border-white/30 rounded-3xl font-bold text-xl hover:border-violet-400 transition-all">VER RELATÓRIO DEMO</button>
+                </div>
+            </div>
+            <div class="glass rounded-3xl p-16 text-center glow">
+                <i class="fa-solid fa-brain text-8xl text-violet-400 mb-8"></i>
+                <p class="text-4xl font-black">KAIA 5.0</p>
+                <p class="text-xs tracking-widest text-white/40">Piloto Interno • QuintoAndar</p>
+                <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+                    <div class="glass rounded-2xl p-4">
+                        <p class="text-xs text-indigo-400 font-bold">DISC</p>
+                        <p class="text-white/70 text-xs mt-1">Perfil Comportamental</p>
+                    </div>
+                    <div class="glass rounded-2xl p-4">
+                        <p class="text-xs text-emerald-400 font-bold">QP</p>
+                        <p class="text-white/70 text-xs mt-1">Quociente Positivo</p>
+                    </div>
+                    <div class="glass rounded-2xl p-4">
+                        <p class="text-xs text-rose-400 font-bold">SAB</p>
+                        <p class="text-white/70 text-xs mt-1">Sabotadores Internos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="screen-quiz" class="screen hidden">
+        <div class="max-w-2xl mx-auto">
+            <div class="mb-10 flex justify-between text-xs text-violet-400">
+                <div id="phaseLabel" class="px-4 py-2 glass rounded-full font-bold tracking-widest">QP</div>
+                <div id="progressPercent" class="font-bold">0%</div>
+            </div>
+            <div class="h-1.5 bg-white/10 rounded-3xl overflow-hidden">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500" style="width:0%"></div>
+            </div>
+
+            <div class="glass rounded-3xl p-14 mt-10 glow question-fade" id="quizContent">
+                <div id="questionNumber" class="text-xs font-bold text-indigo-400 mb-3 tracking-widest"></div>
+                <h1 id="questionText" class="text-3xl font-semibold leading-tight"></h1>
+                <div id="optionsContainer" class="mt-12 grid gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATÓRIO -->
+    <div id="screen-report" class="screen hidden">
+        <div class="max-w-5xl mx-auto">
+            <div class="glass rounded-3xl p-16 glow">
+                <div class="flex items-center gap-6">
+                    <div id="reportAvatar" class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-3xl flex items-center justify-center text-3xl font-black glow">KA</div>
+                    <div>
+                        <h1 class="text-5xl font-black">Relatório KAIA 5.0</h1>
+                        <p class="text-violet-400">Mapeamento Comportamental Completo</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+                    <div class="glass p-10 rounded-3xl text-center">
+                        <p class="text-xs text-indigo-400 font-bold tracking-widest">DISC</p>
+                        <p id="discType" class="text-6xl font-black mt-2">-</p>
+                        <p id="discLabel" class="text-2xl font-medium mt-1 text-slate-300">-</p>
+                        <p id="discDesc" class="text-xs text-white/50 mt-4 leading-relaxed"></p>
+                    </div>
+                    <div class="glass p-10 rounded-3xl text-center">
+                        <p class="text-xs text-emerald-400 font-bold tracking-widest">QUOCIENTE POSITIVO</p>
+                        <p id="qpScore" class="text-6xl font-black mt-2 text-emerald-400">-</p>
+                        <p id="qpLabel" class="text-sm text-white/60 mt-2"></p>
+                    </div>
+                    <div class="glass p-10 rounded-3xl text-center">
+                        <p class="text-xs text-rose-400 font-bold tracking-widest">SABOTADORES</p>
+                        <p id="sabScore" class="text-6xl font-black mt-2 text-rose-400">-</p>
+                        <p id="sabLabel" class="text-sm text-white/60 mt-2"></p>
+                    </div>
+                </div>
+
+                <div class="mt-12 glass rounded-3xl p-8">
+                    <h3 class="text-lg font-bold text-violet-400 mb-4 tracking-widest">ANÁLISE COMPORTAMENTAL</h3>
+                    <p id="behaviorInsight" class="text-slate-300 leading-relaxed text-lg"></p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <div class="glass rounded-3xl p-8">
+                        <h3 class="text-sm font-bold text-emerald-400 mb-4 tracking-widest">PONTOS FORTES</h3>
+                        <ul id="strengthsList" class="space-y-2 text-slate-300"></ul>
+                    </div>
+                    <div class="glass rounded-3xl p-8">
+                        <h3 class="text-sm font-bold text-rose-400 mb-4 tracking-widest">ÁREAS DE DESENVOLVIMENTO</h3>
+                        <ul id="developmentList" class="space-y-2 text-slate-300"></ul>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-16">
+                    <button onclick="startQuiz()" class="flex-1 py-7 border border-white/20 rounded-3xl font-bold text-lg hover:border-violet-400 transition-all">REFAZER ANÁLISE</button>
+                    <button onclick="navigate('dashboard')" class="flex-1 py-7 bg-gradient-to-r from-indigo-500 to-violet-500 rounded-3xl font-bold text-lg">ABRIR TORRE DE CONTROLE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="screen-dashboard" class="screen hidden">
+        <h2 class="text-5xl font-black mb-12">TORRE DE CONTROLE <span class="chameleon">• KAIA 5.0</span></h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
+            <div class="glass rounded-3xl p-8"><p class="text-xs text-white/50 tracking-widest">RECEITA TOTAL</p><p class="text-4xl font-black mt-4">R$ 12.847</p></div>
+            <div class="glass rounded-3xl p-8"><p class="text-xs text-white/50 tracking-widest">TESTES HOJE</p><p class="text-4xl font-black mt-4">27</p></div>
+            <div class="glass rounded-3xl p-8"><p class="text-xs text-white/50 tracking-widest">CONVERSÃO</p><p class="text-4xl font-black mt-4 text-emerald-400">71%</p></div>
+            <div class="glass rounded-3xl p-8"><p class="text-xs text-white/50 tracking-widest">TOKENS USADOS</p><p class="text-4xl font-black mt-4">94</p></div>
+        </div>
+        <div class="glass rounded-3xl p-12">
+            <h3 class="text-xl font-black mb-8 text-violet-400 tracking-widest">INICIAR NOVO MAPEAMENTO</h3>
+            <p class="text-slate-400 mb-8">Realize um novo ciclo de análise comportamental com a metodologia KAIA 5.0.</p>
+            <button onclick="startQuiz()" class="px-12 py-5 bg-white text-black font-bold rounded-3xl hover:bg-indigo-600 hover:text-white transition-all">INICIAR ANÁLISE</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ===== NAVIGATION =====
+    function navigate(screen) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+        document.getElementById('screen-' + screen).classList.remove('hidden');
+    }
+
+    // ===== QUESTIONS =====
+    const questions = [
+        // QP — Quociente Positivo (10 perguntas)
+        {type:"QP", text:"Com que frequência você se sente capaz de lidar com desafios inesperados?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Você consegue manter o foco em soluções em vez de problemas?", options:["Nunca","Pouco","Muito","Totalmente"]},
+        {type:"QP", text:"Quando algo não sai como planejado, você consegue se recuperar rapidamente?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Você sente que tem controle sobre suas reações emocionais?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Com que frequência você consegue enxergar oportunidades em situações difíceis?", options:["Nunca","Raramente","Frequentemente","Sempre"]},
+        {type:"QP", text:"Você consegue pedir ajuda quando precisa, sem sentir que isso é uma fraqueza?", options:["Nunca","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Com que frequência você age alinhado aos seus valores, mesmo sob pressão?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Você consegue se colocar no lugar de outras pessoas antes de reagir?", options:["Nunca","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Com que frequência você celebra suas conquistas, mesmo as pequenas?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"QP", text:"Você consegue manter uma visão otimista mesmo quando as coisas ficam difíceis?", options:["Nunca","Raramente","Frequentemente","Sempre"]},
+
+        // DISC — Perfil Comportamental (10 perguntas)
+        {type:"DISC", text:"Em reuniões, você prefere:", options:["Tomar a liderança e direcionar","Animar o grupo e trazer energia","Ouvir todos antes de opinar","Apresentar dados e análises"]},
+        {type:"DISC", text:"Quando enfrenta um obstáculo, sua primeira reação é:", options:["Atacar diretamente o problema","Buscar apoio e motivação no time","Pensar com calma antes de agir","Pesquisar todas as possibilidades"]},
+        {type:"DISC", text:"O que mais te motiva no trabalho?", options:["Resultados e conquistas","Conexão com as pessoas","Estabilidade e processo claro","Qualidade e precisão"]},
+        {type:"DISC", text:"Sua tomada de decisão costuma ser:", options:["Rápida e direta","Baseada em como afeta as pessoas","Cuidadosa e consensual","Metódica e baseada em dados"]},
+        {type:"DISC", text:"Como você lida com mudanças inesperadas?", options:["Abraça e lidera a mudança","Entusiasma o time com a novidade","Prefere se adaptar gradualmente","Analisa riscos antes de se mover"]},
+        {type:"DISC", text:"Em um projeto em equipe, você naturalmente assume o papel de:", options:["Líder que define o rumo","Mobilizador que engaja todos","Facilitador que mantém a harmonia","Especialista que garante a qualidade"]},
+        {type:"DISC", text:"Quando recebe críticas, você costuma:", options:["Ouvir brevemente e seguir em frente","Sentir o impacto emocional primeiro","Refletir e buscar entender o ponto","Analisar se a crítica tem fundamento"]},
+        {type:"DISC", text:"Seu estilo de comunicação é:", options:["Direto e objetivo","Expressivo e entusiasmado","Gentil e colaborativo","Preciso e detalhado"]},
+        {type:"DISC", text:"Para você, um bom ambiente de trabalho é aquele que:", options:["Tem desafios e metas ambiciosas","É dinâmico e cheio de interações","Valoriza a harmonia e o time","Tem processos claros e bem definidos"]},
+        {type:"DISC", text:"Quando você precisa convencer alguém, tende a:", options:["Apresentar resultados e fatos diretos","Criar entusiasmo e conexão emocional","Buscar um caminho que agrade a todos","Apresentar dados e argumentos lógicos"]},
+
+        // SAB — Sabotadores (10 perguntas)
+        {type:"SAB", text:"Você sente uma necessidade constante de que tudo esteja perfeito?", options:["Não","Pouco","Sim","Extremamente"]},
+        {type:"SAB", text:"Com que frequência você adia tarefas importantes por medo de não fazer bem?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Você costuma se sentir responsável pelo bem-estar emocional de todos ao redor?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Você sente que precisa de aprovação constante dos outros para se sentir bem?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Com que frequência você se coloca em último lugar por priorizar os outros?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Você sente que situações negativas tendem a se repetir na sua vida?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Com que frequência você se sente hipervigilante, esperando que algo dê errado?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Você costuma se sentir superior ou inferior às pessoas ao seu redor?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Com que frequência você usa o raciocínio lógico para evitar lidar com emoções?", options:["Raramente","Às vezes","Frequentemente","Sempre"]},
+        {type:"SAB", text:"Você sente que precisa manter tudo sob controle para se sentir seguro?", options:["Raramente","Às vezes","Frequentemente","Sempre"]}
+    ];
+
+    let currentStep = 0;
+    let userAnswers = [];
+
+    // ===== QUIZ =====
+    function startQuiz() {
+        currentStep = 0;
+        userAnswers = [];
+        navigate('quiz');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (currentStep >= questions.length) {
+            buildReport();
+            return navigate('report');
+        }
+
+        const q = questions[currentStep];
+
+        // Update phase label color
+        const phaseEl = document.getElementById('phaseLabel');
+        phaseEl.textContent = q.type;
+        phaseEl.className = 'px-4 py-2 glass rounded-full font-bold tracking-widest text-xs ';
+        if (q.type === 'QP')   phaseEl.className += 'text-emerald-400';
+        if (q.type === 'DISC') phaseEl.className += 'text-indigo-400';
+        if (q.type === 'SAB')  phaseEl.className += 'text-rose-400';
+
+        document.getElementById('questionText').textContent = q.text;
+        document.getElementById('questionNumber').textContent =
+            `QUESTÃO ${String(currentStep + 1).padStart(2, '0')} DE ${questions.length}`;
+
+        const progress = Math.round((currentStep / questions.length) * 100);
+        document.getElementById('progressBar').style.width = progress + '%';
+        document.getElementById('progressPercent').textContent = progress + '%';
+
+        // Re-trigger animation
+        const content = document.getElementById('quizContent');
+        content.classList.remove('question-fade');
+        void content.offsetWidth;
+        content.classList.add('question-fade');
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn w-full text-left px-8 py-7 rounded-3xl border border-white/10 glass flex justify-between items-center text-lg';
+            btn.innerHTML = `<span>${opt}</span><i class="fa-solid fa-arrow-right text-violet-400"></i>`;
+            btn.onclick = () => {
+                userAnswers.push({ questionIndex: currentStep, type: q.type, value: i });
+                currentStep++;
+                renderQuestion();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    // ===== SCORING =====
+    function buildReport() {
+        const qpAnswers   = userAnswers.filter(a => a.type === 'QP');
+        const discAnswers = userAnswers.filter(a => a.type === 'DISC');
+        const sabAnswers  = userAnswers.filter(a => a.type === 'SAB');
+
+        // QP score: average (0-3) → percentage
+        const qpRaw = qpAnswers.reduce((s, a) => s + a.value, 0);
+        const qpMax = qpAnswers.length * 3;
+        const qpPct = Math.round((qpRaw / qpMax) * 100);
+
+        // SAB score: average (0-3) → percentage (higher = more saboteurs)
+        const sabRaw = sabAnswers.reduce((s, a) => s + a.value, 0);
+        const sabMax = sabAnswers.length * 3;
+        const sabPct = Math.round((sabRaw / sabMax) * 100);
+
+        // DISC: map answer index to D/I/S/C
+        // Each DISC question has options ordered [D, I, S, C]
+        const discTotals = { D: 0, I: 0, S: 0, C: 0 };
+        const discKeys = ['D', 'I', 'S', 'C'];
+        discAnswers.forEach(a => { discTotals[discKeys[a.value]]++; });
+        const discDominant = discKeys.reduce((a, b) => discTotals[a] >= discTotals[b] ? a : b);
+
+        const discProfiles = {
+            D: { label: 'Dominante',   desc: 'Orientado a resultados, decisivo e competitivo. Prefere ambientes de alto desempenho e liderança direta.' },
+            I: { label: 'Influente',   desc: 'Comunicativo, entusiasta e persuasivo. Motiva equipes e cria conexões com facilidade.' },
+            S: { label: 'Estável',     desc: 'Paciente, colaborativo e confiável. Valoriza harmonia e consistência nos relacionamentos.' },
+            C: { label: 'Consciencioso', desc: 'Analítico, preciso e orientado a qualidade. Prefere estrutura e clareza nos processos.' }
+        };
+
+        const qpLabels = [
+            [0,  39, 'Zona de Alerta — foco em resiliência'],
+            [40, 59, 'Em Desenvolvimento — bom potencial'],
+            [60, 79, 'Positivo — boa base emocional'],
+            [80, 100,'Alta Performance — mentalidade de elite']
+        ];
+        const sabLabels = [
+            [0,  25, 'Baixa presença de sabotadores'],
+            [26, 50, 'Sabotadores moderados — atenção recomendada'],
+            [51, 75, 'Alta presença de sabotadores — impacto real'],
+            [76, 100,'Crítico — sabotadores dominantes']
+        ];
+
+        const getLabel = (pct, labels) => (labels.find(l => pct >= l[0] && pct <= l[1]) || labels[labels.length - 1])[2];
+
+        // Strengths & development
+        const strengths = {
+            D: ['Liderança e iniciativa', 'Foco em resultados', 'Decisão rápida'],
+            I: ['Comunicação e influência', 'Engajamento de equipes', 'Criatividade e entusiasmo'],
+            S: ['Colaboração e empatia', 'Consistência e confiabilidade', 'Suporte ao time'],
+            C: ['Precisão e qualidade', 'Análise crítica', 'Organização e estrutura']
+        };
+        const developments = {
+            D: ['Escuta ativa e paciência', 'Consideração pelo ritmo da equipe', 'Gestão emocional sob pressão'],
+            I: ['Foco e execução de detalhes', 'Seguimento de processos', 'Organização de prioridades'],
+            S: ['Assertividade e posicionamento', 'Abertura a mudanças', 'Velocidade de decisão'],
+            C: ['Flexibilidade diante de ambiguidade', 'Comunicação emocional', 'Velocidade na entrega']
+        };
+
+        const insight = {
+            D: `Você é movido por resultados e impacto. Seu QP de ${qpPct}% indica ${qpPct >= 60 ? 'uma sólida capacidade de resiliência e foco positivo' : 'espaço para desenvolver sua inteligência emocional'}. ${sabPct <= 40 ? 'Seus sabotadores têm baixa influência — continue assim.' : 'Atenção: seus sabotadores internos podem estar freando seu potencial máximo.'}`,
+            I: `Você é uma força de conexão e energia. Seu QP de ${qpPct}% revela ${qpPct >= 60 ? 'alta capacidade de transformar otimismo em resultados' : 'oportunidade de aprofundar sua autogestão emocional'}. ${sabPct <= 40 ? 'Seus sabotadores têm baixa influência — excelente.' : 'Seus sabotadores internos podem estar gerando ansiedade emocional — vale investigar.'}`,
+            S: `Você é o coração colaborativo da equipe. Seu QP de ${qpPct}% mostra ${qpPct >= 60 ? 'forte equilíbrio emocional e suporte genuíno' : 'espaço para desenvolver sua segurança interna'}. ${sabPct <= 40 ? 'Seus sabotadores têm baixa influência.' : 'Sabotadores como o Prestativo ou o Hipervigilante podem estar te sobrecarregando — atenção.'}`,
+            C: `Você opera com excelência e rigor. Seu QP de ${qpPct}% indica ${qpPct >= 60 ? 'sólida base emocional aliada à precisão analítica' : 'oportunidade de equilibrar racionalidade e emoção'}. ${sabPct <= 40 ? 'Seus sabotadores têm baixa interferência.' : 'O sabotador do Perfeccionista pode estar presente — vale explorar com profundidade.'}`
+        };
+
+        // Render
+        document.getElementById('discType').textContent  = discDominant;
+        document.getElementById('discLabel').textContent = discProfiles[discDominant].label;
+        document.getElementById('discDesc').textContent  = discProfiles[discDominant].desc;
+        document.getElementById('qpScore').textContent   = qpPct + '%';
+        document.getElementById('qpLabel').textContent   = getLabel(qpPct, qpLabels);
+        document.getElementById('sabScore').textContent  = sabPct + '%';
+        document.getElementById('sabLabel').textContent  = getLabel(sabPct, sabLabels);
+        document.getElementById('behaviorInsight').textContent = insight[discDominant];
+
+        const strengthsEl = document.getElementById('strengthsList');
+        strengthsEl.innerHTML = strengths[discDominant].map(s =>
+            `<li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-400 text-xs"></i>${s}</li>`
+        ).join('');
+
+        const devEl = document.getElementById('developmentList');
+        devEl.innerHTML = developments[discDominant].map(d =>
+            `<li class="flex items-center gap-2"><i class="fa-solid fa-arrow-up-right-dots text-rose-400 text-xs"></i>${d}</li>`
+        ).join('');
+    }
+
+    // Demo report with preset values
+    function showDemoReport() {
+        userAnswers = [];
+        // Prefill with demo answers: all QP=2, DISC=0 (D), SAB=1
+        questions.forEach(q => {
+            if (q.type === 'QP')   userAnswers.push({ type:'QP',   value: 2 });
+            if (q.type === 'DISC') userAnswers.push({ type:'DISC', value: 0 });
+            if (q.type === 'SAB')  userAnswers.push({ type:'SAB',  value: 1 });
+        });
+        buildReport();
+        navigate('report');
+    }
+
+    // Init
+    navigate('landing');
+</script>
+</body>
+</html>
